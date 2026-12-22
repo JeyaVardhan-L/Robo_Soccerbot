@@ -25,7 +25,8 @@
       <li>Cut the plate from DXF, mount all four motors and wheels, check they spin freely.</li>
       <li>Add channels and deck. Then add electronics and test failsafe with the wheels off the ground.</li>
       <li>Bend the hoop around a 7 mm radius former, then drill it to fit the brackets.</li>
-      <li>Bend the shell last, after checking the real height of your electronics.</li>
+      <li>Cut the body patterns from card first and tape them on. Check the height over your electronics.</li>
+      <li>Cut the GI, fold it, rivet the sides to the centre, then prime and paint.</li>
     </ol>
   </div>
   <div>
@@ -36,30 +37,34 @@
       <li>M4 with nyloc nuts through the plate. Saddle and cap share M4 × 35.</li>
       <li>Bend 5052 aluminium for the hoop. 6061 tends to crack on tight bends.</li>
       <li>Put a thin rubber strip between cap and motor so the cap grips.</li>
-      <li>The body comes off with four screws from the top. It is a cover and takes no load.</li>
+      <li>The body takes no load. The centre lifts off with four screws; each fender has two screws into the hoop.</li>
+      <li>0.5 mm GI bends by hand against an edge. Add an 8 mm lap to the joining edges when you cut, and fold or file every sharp edge.</li>
+      <li>Zinc peels paint. Scuff the sheet and use an etch primer. Do not weld or braze it indoors: zinc fumes are harmful.</li>
     </ul>
     <h3>Electrical rules</h3>
     <ul>
-      <li>Main fuse on the battery positive lead, then a switch you can reach through the hole in the shell.</li>
+      <li>Main fuse on the battery positive lead, then a switch you can reach through the hole in the body.</li>
+      <li><b>The body is metal.</b> Put insulating tape or polycarbonate film inside it over the drivers, where the gap is about 5 mm.</li>
+      <li>A GI body shields the 2.4 GHz radio. Bring the receiver antenna out through the hole in the tail, and range-test before a match.</li>
       <li>Size fuse and wire after measuring stall current. Each driver feeds two motors.</li>
       <li>Set failsafe on the FlySky radio, switch the transmitter off and confirm the wheels stop.</li>
       <li>Fit a LiPo low-voltage alarm and strap the battery through both pairs of slots.</li>
-      <li>All grounds common. Keep the receiver antenna away from motor wires and outside the aluminium.</li>
+      <li>All grounds common. Keep the receiver antenna away from motor wires and outside all metal.</li>
     </ul>
   </div>
 </div>
 <h3>Not checked yet</h3>
 <p class="note">The parts have been checked against each other for overlap in CAD. Nothing has been printed, machined, bent or fitted to a motor, and no strength or impact simulation has been run. Motor weight and stall current are unknown.</p>
 </main>
-<footer class="foot"><div id="word" aria-hidden="true"></div><p>Robo soccer bot, version 2. Dimensions in mm.</p></footer>
-<script src="v2/models.js"></script>
+<footer class="foot"><div id="word" aria-hidden="true"></div><p>Robo soccer bot, version 3. Dimensions in mm.</p></footer>
+<script src="v3/models.js"></script>
 <script src="assets/core.js"></script>
 <script src="assets/engine.js"></script>
 <script>
-const g = Object.values(window.VER.v2.facts.parts).reduce((s, f) => s + f.qty * f.grams_each, 0);
+const g = Object.values(window.VER.v3.facts.parts).reduce((s, f) => s + f.qty * f.grams_each, 0);
 const total = ((g + 4*350 + 4*120 + 400 + 450 + 300) / 1000).toFixed(1);
 $("#weight").textContent = `Parts designed here come to about ${g} g. With assumed weights for motors, wheels, battery, electronics and a 300 g hook, the robot is about ${total} kg. Your old limit was 4 kg.`;
-$("#word") && ($("#word").innerHTML = word("Soccer Bot V2", { seg: true, redFrom: 11, label: false }));
+$("#word") && ($("#word").innerHTML = word("Soccer Bot V3", { seg: true, redFrom: 11, label: false }));
 </script>
 </body>
 </html>

@@ -88,7 +88,7 @@ const PAGES = [["index.html", "Home"], ["viewer.html", "3D viewer"], ["layout.ht
   const here = document.body.dataset.page;
   const head = document.createElement("header");
   head.className = "nav";
-  head.innerHTML = `<a class="brand" href="index.html">Soccer Bot <span class="mono">V2</span></a>
+  head.innerHTML = `<a class="brand" href="index.html">Soccer Bot <span class="mono">V3</span></a>
     <nav aria-label="Pages"><ul class="links">${PAGES.map(([h, t]) => `<li><a href="${h}"${h === here ? ' aria-current="page"' : ""}>${t}</a></li>`).join("")}</ul></nav>
     <button class="theme" type="button"></button>`;
   document.body.prepend(head);
@@ -118,6 +118,15 @@ const PARTS = {
   front_bracket_left: ["Front bracket L", "Holds the left front return of the hoop."],
   rear_bracket: ["Rear bracket R", "Holds the back of the hoop."],
   rear_bracket_left: ["Rear bracket L", "Holds the back of the hoop."],
+  body_top: ["Body centre", "One GI strip folded into the tail, roof and sloped nose."],
+  body_side: ["Body side R", "Sloped GI side of the centre body, riveted along the roof edge."],
+  body_side_left: ["Body side L", "Same blank as the right side, folded the other way."],
+  fender_face: ["Fender face", "Side panel with open wheel arches. Two M3 screws into the hoop."],
+  fender_cap: ["Fender top", "One GI strip folded to follow the top of the fender face."],
+  brace_rear: ["Rear strap R", "Ties the fender to the centre body."],
+  brace_rear_left: ["Rear strap L", "Ties the fender to the centre body."],
+  brace_front: ["Front strap R", "Ties the fender to the centre body."],
+  brace_front_left: ["Front strap L", "Ties the fender to the centre body."],
   body_shell: ["Body shell", "One bent sheet over the wheels and electronics, open front and back."],
 };
 

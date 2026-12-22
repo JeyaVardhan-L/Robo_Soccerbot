@@ -19,23 +19,25 @@
       <div class="end"><span id="dl"></span><button type="button" class="chip" id="fs">Full screen</button></div>
     </div>
   </div>
-  <aside class="rail" aria-label="Parts"><div class="seg" role="group" aria-label="Version" id="ver"><button type="button" data-v="v2">Version 2</button><button type="button" data-v="v1">Version 1</button></div><h2 style="margin-top:16px">Parts</h2><ol id="rail"></ol></aside>
+  <aside class="rail" aria-label="Parts"><div class="seg" role="group" aria-label="Version" id="ver"><button type="button" data-v="v3">V3</button><button type="button" data-v="v2">V2</button><button type="button" data-v="v1">V1</button></div><h2 style="margin-top:16px">Parts</h2><ol id="rail"></ol></aside>
 </main>
 
 <script src="v1/models.js"></script>
 <script src="v2/models.js"></script>
+<script src="v3/models.js"></script>
 <script src="assets/core.js"></script>
 <script src="assets/engine.js"></script>
 <script>
 const q = new URLSearchParams(location.search);
 const viewer = createViewer($("#c"), { interact: "full", fill: 0.78 });
-let version = q.get("v") === "1" ? "v1" : "v2";
+let version = { 1: "v1", 2: "v2" }[q.get("v")] || "v3";
+const ABOUT = { v3: "Version 3: folded GI body with open wheel arches.", v2: "Version 2: guarded, with a flat polycarbonate body.", v1: "Version 1: open base with exposed wheels." };
 const press = (group, on) => $$(group + " button").forEach((b) => b.setAttribute("aria-pressed", on(b)));
 const DIR = () => version + "/cad/";
 function pick(part) {
   const F = window.VER[version].facts, f = F.parts[part];
   if (!f) part = "all";
-  const [title, blurb] = f ? PARTS[part] : ["Full bot", version === "v2" ? "Version 2: guarded, with frame channels and a body." : "Version 1: open base with exposed wheels."];
+  const [title, blurb] = f ? PARTS[part] : ["Full bot", ABOUT[version]];
   $("#name").innerHTML = word(title);
   $("#blurb").textContent = blurb;
   const rows = f ? [["Make", f.qty], ["Material", f.material], ["Size", f.size.join(" \u00d7 ") + " mm"], ["Weight", f.grams_each + " g each"]]
@@ -63,7 +65,7 @@ $("#fs").addEventListener("click", () => { document.fullscreenElement ? document
 document.addEventListener("fullscreenchange", () => { $("#fs").textContent = document.fullscreenElement ? "Exit full screen" : "Full screen"; });
 load(version);
 if (q.get("part")) pick(q.get("part"));
-$("#word") && ($("#word").innerHTML = word("Soccer Bot V2", { seg: true, redFrom: 11, label: false }));
+$("#word") && ($("#word").innerHTML = word("Soccer Bot V3", { seg: true, redFrom: 11, label: false }));
 </script>
 </body>
 </html>

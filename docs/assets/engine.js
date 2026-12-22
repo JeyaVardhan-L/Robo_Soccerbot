@@ -1,6 +1,9 @@
 "use strict";
 /* Small WebGL renderer for the CAD meshes. No libraries. Draws only when asked. */
 const LOOK = { // part: [r, g, b, shine]
+  body_top: [.86,.20,.13,.55], body_side: [.29,.30,.28,.5], body_side_left: [.29,.30,.28,.5],
+  fender_face: [.86,.20,.13,.45], fender_cap: [.62,.14,.09,.45], brace_rear: [.29,.30,.28,.4],
+  brace_rear_left: [.29,.30,.28,.4], brace_front: [.29,.30,.28,.4], brace_front_left: [.29,.30,.28,.4],
   body_shell: [.86,.20,.13,.55], motor_clamp: [.86,.20,.13,.35], saddle: [.86,.20,.13,.15], saddle_cap: [.86,.20,.13,.15],
   base_plate: [.74,.75,.72,.45], top_deck: [.55,.57,.55,.6], frame_channel: [.66,.67,.65,.5], outrigger: [.66,.67,.65,.5],
   bumper_hoop: [.80,.81,.79,.7], tyre: [.17,.175,.165,.08], wheel: [.24,.245,.235,.1], rim: [.82,.82,.80,.75],
@@ -10,8 +13,10 @@ const LOOK = { // part: [r, g, b, shine]
 const LIFT = { base_plate: -40, outrigger: -90, front_bracket: -90, front_bracket_left: -90, rear_bracket: -90,
   rear_bracket_left: -90, bumper_hoop: -140, motor_clamp: 25, saddle: 5, motor: 55, saddle_cap: 95, battery: 15,
   wheel: 55, tyre: 55, rim: 55, frame_channel: 55, standoff: 110, top_deck: 150, driver_board: 190, arduino: 190,
-  receiver: 190, switch: 190, shell_post: 230, body_shell: 300 };
-const VIEWS = { iso: [-0.7, 0.45], top: [0, 1.5708], front: [Math.PI, 0.02], side: [-1.5708, 0.02], rear: [0.6, 0.4] };
+  receiver: 190, switch: 190, shell_post: 230, body_shell: 300, body_top: 320, body_side: 270, body_side_left: 270,
+  brace_rear: 240, brace_rear_left: 240, brace_front: 240, brace_front_left: 240, fender_face: 120, fender_cap: 190 };
+const BODY = /^(body_|fender_|brace_|shell_post)/, SKIN = /^(body_|fender_)/;
+const VIEWS = { iso: [2.45, 0.45], top: [0, 1.5708], front: [Math.PI, 0.02], side: [-1.5708, 0.02], rear: [0.6, 0.4] };
 const cache = {};
 
 function decode(b64) {
@@ -45,7 +50,7 @@ const meshesOf = (v) => cache[v] || (cache[v] = window.VER[v].models.map((m) => 
 function createViewer(canvas, opts = {}) {
   const gl = canvas.getContext("webgl", { antialias: true, alpha: true, preserveDrawingBuffer: !!opts.keep });
   if (!gl) return null;
-  const state = { version: "v2", part: "all", explode: 0, body: "on", yaw: VIEWS.iso[0], pitch: VIEWS.iso[1], zoom: 1, floor: true };
+  const state = { version: "v3", part: "all", explode: 0, body: "on", yaw: VIEWS.iso[0], pitch: VIEWS.iso[1], zoom: 1, floor: true };
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const prog = gl.createProgram();
   gl.attachShader(prog, sh(gl.VERTEX_SHADER, `attribute vec3 p,n;uniform mat3 R;uniform vec3 off,mid;uniform vec2 sc;uniform float rz,D,rad,flatZ;uniform mediump float flatOn;varying vec3 vn;
@@ -96,7 +101,7 @@ function createViewer(canvas, opts = {}) {
     const whole = state.part === "all";
     for (const m of parts(state.version)) {
       if (!whole && m.name !== state.part) continue;
-      if (whole && state.body === "off" && (m.name === "body_shell" || m.name === "shell_post")) continue;
+      if (whole && state.body === "off" && BODY.test(m.name)) continue;
       for (const [rot, x, y, z] of whole ? m.inst : [[0,0,0,0]]) {
         const wheel = m.name === "tyre" || m.name === "rim" || m.name === "wheel";
         const out = whole && wheel ? (rot ? -1 : 1) * state.explode * 80 : 0;
@@ -143,12 +148,12 @@ function createViewer(canvas, opts = {}) {
       gl.depthMask(true);
     }
     gl.uniform1f(U.flatOn, 0);
-    const clear = (m) => whole && state.body === "clear" && m.name === "body_shell";
+    const clear = (m) => whole && state.body === "clear" && SKIN.test(m.name);
     for (const pass of [false, true]) {
       if (pass) { gl.enable(gl.BLEND); gl.depthMask(false); }
       for (const { m, rz, off } of list) {
         if (clear(m) !== pass) continue;
-        const [r, g, bl, shine] = LOOK[m.name] || [.6,.6,.6,.2];
+        const [r, g, bl, shine] = (state.version === "v3" && m.name === "bumper_hoop" ? [.40,.41,.39,.7] : LOOK[m.name]) || [.6,.6,.6,.2];
         gl.uniform4f(U.col, r, g, bl, pass ? 0.3 : 1);
         gl.uniform1f(U.shine, shine);
         gl.uniform3fv(U.off, off); gl.uniform1f(U.rz, rz);
@@ -202,7 +207,7 @@ function snapshots(shots) {
   const v = createViewer(c, { keep: true, fill: 0.92 });
   if (!v) return c.remove();
   for (const [img, state] of shots) {
-    v.set({ version: "v2", part: "all", explode: 0, body: "on", yaw: -0.7, pitch: 0.45, zoom: 1, floor: false, ...state });
+    v.set({ version: "v3", part: "all", explode: 0, body: "on", yaw: 2.45, pitch: 0.45, zoom: 1, floor: false, ...state });
     img.src = c.toDataURL();
   }
   c.remove();
