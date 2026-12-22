@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="395.7mm" height="200.5mm" viewBox="0 0 395.7 200.5">
+<polygon points="57.86,190.46 337.86,190.46 337.86,133.54 337.86,131.54 385.71,102.01 337.86,20.00 247.86,20.00 200.00,102.01 247.86,131.54 247.86,133.54 147.86,133.54 147.86,131.54 195.71,102.01 147.86,20.00 57.86,20.00 10.00,102.01 57.86,131.54" fill="none" stroke="black" stroke-width="0.3"/>
+<line x1="57.86" y1="133.54" x2="147.86" y2="133.54" stroke="red" stroke-width="0.3" stroke-dasharray="3,2"/>
+<line x1="247.86" y1="133.54" x2="337.86" y2="133.54" stroke="red" stroke-width="0.3" stroke-dasharray="3,2"/>
+<line x1="57.86" y1="131.54" x2="57.86" y2="20.00" stroke="red" stroke-width="0.3" stroke-dasharray="3,2"/>
+<line x1="147.86" y1="131.54" x2="147.86" y2="20.00" stroke="red" stroke-width="0.3" stroke-dasharray="3,2"/>
+<line x1="247.86" y1="131.54" x2="247.86" y2="20.00" stroke="red" stroke-width="0.3" stroke-dasharray="3,2"/>
+<line x1="337.86" y1="131.54" x2="337.86" y2="20.00" stroke="red" stroke-width="0.3" stroke-dasharray="3,2"/>
+<circle cx="167.86" cy="165.46" r="2.75" fill="none" stroke="black" stroke-width="0.3"/>
+<circle cx="167.86" cy="145.46" r="2.75" fill="none" stroke="black" stroke-width="0.3"/>
+<circle cx="227.86" cy="165.46" r="2.75" fill="none" stroke="black" stroke-width="0.3"/>
+<circle cx="227.86" cy="145.46" r="2.75" fill="none" stroke="black" stroke-width="0.3"/>
+<circle cx="57.86" cy="132.54" r="2.0" fill="none" stroke="black" stroke-width="0.3"/>
+<circle cx="147.86" cy="132.54" r="2.0" fill="none" stroke="black" stroke-width="0.3"/>
+<circle cx="247.86" cy="132.54" r="2.0" fill="none" stroke="black" stroke-width="0.3"/>
+<circle cx="337.86" cy="132.54" r="2.0" fill="none" stroke="black" stroke-width="0.3"/>
+<text x="5" y="6" font-size="4">BLACK = cut. RED = bend, all toward the same face. plate/ramp to 59 deg inside, side walls 90 deg. Print at 100%.</text>
+</svg>
