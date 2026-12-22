@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soccer Bot: a four-wheel robo soccer chassis</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="index.html">
+<main>
+<section class="hero">
+  <div class="mast" id="mast" aria-hidden="true"></div>
+  <div class="show">
+    <h1 class="sr">Soccer Bot, version 2</h1>
+    <div class="stage"><canvas id="c" tabindex="0" aria-label="3D model of the robot. Drag or use arrow keys to turn."></canvas></div>
+    <div class="title" id="title"></div>
+    <div class="pitch">
+      <p>A guarded four-wheel chassis for our robo soccer team: motor clamps, frame, bumper hoop and body, with every file you need to make it.</p>
+      <div class="actions"><a class="btn solid" href="viewer.html">Open the 3D viewer</a><a class="btn" href="files.html">Get the CAD files</a></div>
+    </div>
+  </div>
+</section>
+<section class="ways" id="ways" aria-label="Size of the robot"></section>
+<nav class="tiles" aria-label="Sections">
+  <a class="tile big" href="viewer.html"><figure><img id="t-view" alt="Exploded view of the robot"></figure><b>3D viewer</b><span>Full screen. Turn it, pull it apart, look through the body, pick any part.</span></a>
+  <a class="tile" href="layout.html"><figure id="t-layout"></figure><b>Layout</b><span>Top view, hole positions and the space for the front hook.</span></a>
+  <a class="tile" href="files.html"><figure><img id="t-files" alt="Motor clamp"></figure><b>Files</b><span>STEP, STL and DXF for every part.</span></a>
+  <a class="tile" href="plan.html"><figure><img id="t-plan" alt="Frame and motors with the body removed"></figure><b>Build plan</b><span>What to settle, what to make first, rules that prevent failures.</span></a>
+  <a class="tile" href="history.html"><figure><img id="t-history" alt="Version 1 of the robot"></figure><b>History</b><span>Version 1 and what changed since.</span></a>
+</nav>
+</main>
+<footer class="foot"><div id="word" aria-hidden="true"></div><p>Robo soccer bot, version 2. Dimensions in mm.</p></footer>
+<script src="v1/models.js"></script>
+<script src="v2/models.js"></script>
+<script src="assets/core.js"></script>
+<script src="assets/engine.js"></script>
+<script>
+const F = window.VER.v2.facts;
+const narrow = matchMedia("(max-width:799px)");
+const mast = () => { $("#mast").innerHTML = word("Soccer Bot V2", { seg: true, redFrom: 11, vertical: !narrow.matches, label: false }); };
+narrow.addEventListener("change", mast); mast();
+$("#title").innerHTML = word("Built to push");
+$("#ways").innerHTML = [[F.width, "mm wide", "Across the bumper hoop."], [F.length, "mm long", `Plus ${F.hook} mm for the hook, 300 in all.`],
+  [F.clearance, "mm clearance", "Under the lowest bracket, with 100 mm wheels."], [F.height, "mm tall", "Ground to the top of the body."]]
+  .map(([v, u, t]) => `<div class="way">${word(String(v))}<p class="u">${u}</p><p>${t}</p></div>`).join("");
+$("#t-layout").innerHTML = topView(window.VER.v2, false);
+const hero = createViewer($("#c"), { interact: true, fill: 0.76 });
+if (hero) {
+  hero.set({ yaw: -0.7, pitch: 0.42 });
+  if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {       // one short turn on arrival, then still
+    const t0 = performance.now();
+    let touched = false;
+    $("#c").addEventListener("pointerdown", () => { touched = true; });
+    (function turn(now) {
+      const k = Math.min(1, (now - t0) / 1400), e = 1 - Math.pow(1 - k, 3);
+      if (!touched) hero.set({ yaw: -1.9 + 1.2 * e });
+      if (k < 1 && !touched) requestAnimationFrame(turn);
+    })(t0);
+  }
+  addEventListener("load", () => snapshots([[$("#t-view"), { explode: 0.8, pitch: 0.35 }], [$("#t-files"), { part: "motor_clamp", yaw: -1.0 }],
+    [$("#t-plan"), { body: "off", pitch: 0.75 }], [$("#t-history"), { version: "v1" }]]));
+}
+$("#word") && ($("#word").innerHTML = word("Soccer Bot V2", { seg: true, redFrom: 11, label: false }));
+</script>
+</body>
+</html>

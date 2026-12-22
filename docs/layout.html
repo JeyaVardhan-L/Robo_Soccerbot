@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout: Soccer Bot</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="layout.html">
+<main class="page">
+<div class="page-h"><h1 class="h1" data-g="Layout"></h1><p>Top view, drawn from the same numbers as the CAD. Front is up. Red marks what your friend's hook uses.</p></div>
+<div class="cols">
+  <div id="plan2d"></div>
+  <div>
+    <h3>Front hook</h3>
+    <p>Four M4 holes on a line 9 mm behind the plate's front edge, 25 and 55 mm each side of centre.</p>
+    <p>The hook may reach <b id="hook"></b> mm past the plate and be up to 140 mm wide, between the two ends of the hoop. That keeps the robot 300 mm long.</p>
+    <p>Keep it under the body shell. Plan on 300 g or less.</p>
+    <h3>Why this arrangement</h3>
+    <p>Four driven wheels with skid steering put all the weight on driven tyres. Two left motors share one driver and two right motors the other, as your wiring already does.</p>
+    <p>Motors sit on the plate with their shafts in the upper position, the battery goes between the motor pairs, and electronics sit on the deck above.</p>
+    <p>Hits land on the hoop first. It goes to the plate through six brackets, so they do not pass through the wheels into the gearboxes.</p>
+  </div>
+</div>
+</main>
+<footer class="foot"><div id="word" aria-hidden="true"></div><p>Robo soccer bot, version 2. Dimensions in mm.</p></footer>
+<script src="v2/models.js"></script>
+<script src="assets/core.js"></script>
+<script src="assets/engine.js"></script>
+<script>
+$("#plan2d").innerHTML = topView(window.VER.v2, true);
+$("#hook").textContent = window.VER.v2.facts.hook;
+$("#word") && ($("#word").innerHTML = word("Soccer Bot V2", { seg: true, redFrom: 11, label: false }));
+</script>
+</body>
+</html>

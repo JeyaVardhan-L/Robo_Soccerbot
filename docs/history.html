@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>History: Soccer Bot</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="history.html">
+<main class="page">
+<div class="page-h"><h1 class="h1" data-g="History"></h1><p>Every version stays here with its own model and files.</p></div>
+<section class="ver"><figure><img id="i2" alt="Version 2"></figure><div>
+  <div class="h" id="h2"></div>
+  <ul><li>One bent bumper hoop outside the wheels, on six brackets.</li><li>Wheels narrowed from 40 to 30 mm to make room inside 300 mm.</li><li>Frame channels tying plate to deck.</li><li>A bent body shell over wheels and electronics.</li><li>Heavier than version 1, and ground clearance down from 19 to 14 mm at the brackets.</li></ul>
+  <div class="actions"><a class="btn solid" href="viewer.html">View in 3D</a><a class="btn" href="files.html">Files</a></div></div></section>
+<section class="ver"><figure><img id="i1" alt="Version 1"></figure><div>
+  <div class="h" id="h1"></div>
+  <ul><li>Base plate, motor clamps, rear saddles and top deck.</li><li>292 × 250 mm, with exposed wheels and shafts.</li><li>Replaced because hits went straight into the gearboxes.</li></ul>
+  <div class="actions"><a class="btn" href="viewer.html?v=1">View in 3D</a><a class="btn" href="v1/cad/assembly.step" download>Assembly STEP</a></div>
+  <p class="note" id="v1files"></p></div></section>
+<p class="note">The team's earlier robot (BTS7960 drivers, 300 RPM motors) is kept in the repository on the main branch and the tag v1-bts7960-archive.</p>
+</main>
+<footer class="foot"><div id="word" aria-hidden="true"></div><p>Robo soccer bot, version 2. Dimensions in mm.</p></footer>
+<script src="v1/models.js"></script>
+<script src="v2/models.js"></script>
+<script src="assets/core.js"></script>
+<script src="assets/engine.js"></script>
+<script>
+$("#h1").innerHTML = word("Version 1"); $("#h2").innerHTML = word("Version 2");
+$("#v1files").innerHTML = Object.keys(window.VER.v1.facts.parts).map((k) => `${PARTS[k][0]}: <a download href="v1/cad/${k}.step">STEP</a>, <a download href="v1/cad/${k}.stl">STL</a>`).join("<br>");
+addEventListener("load", () => snapshots([[$("#i2"), {}], [$("#i1"), { version: "v1" }]]));
+$("#word") && ($("#word").innerHTML = word("Soccer Bot V2", { seg: true, redFrom: 11, label: false }));
+</script>
+</body>
+</html>
