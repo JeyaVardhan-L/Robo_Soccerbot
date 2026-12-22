@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D viewer: Soccer Bot</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="viewer.html" class="full">
+<main class="bench" id="bench">
+  <h1 class="sr">3D viewer</h1>
+  <div class="stage">
+    <div class="overlay"><div class="h" id="name"></div><p id="blurb"></p><dl id="facts"></dl></div>
+    <canvas id="c" tabindex="0" aria-label="3D model. Drag or use arrow keys to turn, scroll or plus and minus to zoom."></canvas>
+    <div class="bar">
+      <div class="seg" role="group" aria-label="View" id="views"><button type="button" data-view="iso" aria-pressed="true">Angle</button><button type="button" data-view="top" aria-pressed="false">Top</button><button type="button" data-view="front" aria-pressed="false">Front</button><button type="button" data-view="side" aria-pressed="false">Side</button></div>
+      <div class="seg" role="group" aria-label="Body" id="body"><button type="button" data-body="on" aria-pressed="true">Body</button><button type="button" data-body="clear" aria-pressed="false">See-through</button><button type="button" data-body="off" aria-pressed="false">No body</button></div>
+      <label>Pull apart <input type="range" id="explode" min="0" max="100" value="0"></label>
+      <div class="end"><span id="dl"></span><button type="button" class="chip" id="fs">Full screen</button></div>
+    </div>
+  </div>
+  <aside class="rail" aria-label="Parts"><div class="seg" role="group" aria-label="Version" id="ver"><button type="button" data-v="v2">Version 2</button><button type="button" data-v="v1">Version 1</button></div><h2 style="margin-top:16px">Parts</h2><ol id="rail"></ol></aside>
+</main>
+
+<script src="v1/models.js"></script>
+<script src="v2/models.js"></script>
+<script src="assets/core.js"></script>
+<script src="assets/engine.js"></script>
+<script>
+const q = new URLSearchParams(location.search);
+const viewer = createViewer($("#c"), { interact: "full", fill: 0.78 });
+let version = q.get("v") === "1" ? "v1" : "v2";
+const press = (group, on) => $$(group + " button").forEach((b) => b.setAttribute("aria-pressed", on(b)));
+const DIR = () => version + "/cad/";
+function pick(part) {
+  const F = window.VER[version].facts, f = F.parts[part];
+  if (!f) part = "all";
+  const [title, blurb] = f ? PARTS[part] : ["Full bot", version === "v2" ? "Version 2: guarded, with frame channels and a body." : "Version 1: open base with exposed wheels."];
+  $("#name").innerHTML = word(title);
+  $("#blurb").textContent = blurb;
+  const rows = f ? [["Make", f.qty], ["Material", f.material], ["Size", f.size.join(" \u00d7 ") + " mm"], ["Weight", f.grams_each + " g each"]]
+    : [["Width", F.width + " mm"], ["Length", F.length + " mm"], ["Height", F.height + " mm"], ["Overlaps", F.clashes.length || "none found in CAD"]];
+  $("#facts").innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+  $("#dl").innerHTML = (f ? ["step", "stl"].concat(f.dxf || (version === "v1" && /plate|deck/.test(part)) ? ["dxf"] : []).map((e) => `<a class="chip" download href="${DIR()}${part}.${e}">${e.toUpperCase()}</a>`)
+    : [`<a class="chip" download href="${DIR()}assembly.step">STEP</a>`]).join(" ");
+  $$(".slot").forEach((b) => b.setAttribute("aria-pressed", b.dataset.k === part));
+  $("#body").hidden = version === "v1" || !!f;
+  viewer?.set({ version, part, zoom: 1 });
+}
+function load(v) {
+  version = v;
+  press("#ver", (b) => b.dataset.v === v);
+  const F = window.VER[v].facts;
+  $("#rail").innerHTML = ["all", ...Object.keys(F.parts)].map((k) => `<li><button type="button" class="slot" data-k="${k}"><span>${F.parts[k] ? F.parts[k].qty + "\u00d7" : ""}</span>${k === "all" ? "Whole robot" : PARTS[k][0]}</button></li>`).join("");
+  pick("all");
+}
+$("#rail").addEventListener("click", (e) => { const b = e.target.closest(".slot"); if (b) pick(b.dataset.k); });
+$("#ver").addEventListener("click", (e) => { if (e.target.dataset.v) load(e.target.dataset.v); });
+$("#views").addEventListener("click", (e) => { const n = e.target.dataset.view; if (!n) return; viewer?.view(n); press("#views", (b) => b === e.target); });
+$("#body").addEventListener("click", (e) => { const n = e.target.dataset.body; if (!n) return; viewer?.set({ body: n }); press("#body", (b) => b === e.target); });
+$("#explode").addEventListener("input", (e) => { if (viewer?.state.part !== "all") pick("all"); viewer?.set({ explode: e.target.value / 100 }); });
+$("#fs").addEventListener("click", () => { document.fullscreenElement ? document.exitFullscreen() : $("#bench").requestFullscreen?.(); });
+document.addEventListener("fullscreenchange", () => { $("#fs").textContent = document.fullscreenElement ? "Exit full screen" : "Full screen"; });
+load(version);
+if (q.get("part")) pick(q.get("part"));
+$("#word") && ($("#word").innerHTML = word("Soccer Bot V2", { seg: true, redFrom: 11, label: false }));
+</script>
+</body>
+</html>

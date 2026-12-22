@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build plan: Soccer Bot</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="plan.html">
+<main class="page">
+<div class="page-h"><h1 class="h1" data-g="Build plan"></h1><p>Settle the open questions before cutting metal.</p></div>
+<div class="cols">
+  <div>
+    <h3>Open questions</h3>
+    <ol class="num">
+      <li><b>Speed limit.</b> Your old rule summary allows 300 RPM at most. These motors are 500 RPM, and a PWM cap in code may not pass inspection.</li>
+      <li><b>Weight limit.</b> <span id="weight"></span></li>
+      <li><b>Motor driver.</b> No datasheet turned up for “BTS6050”. Read the chip marking. The deck assumes the BTS7960 (IBT-2) board.</li>
+      <li><b>Size limit.</b> This design is 294 mm wide and 300 mm long with the hook.</li>
+    </ol>
+    <h3>Order of work</h3>
+    <ol class="num">
+      <li>Measure one real motor against the drawing: face holes, boss, shaft height.</li>
+      <li>Print one clamp, one saddle and one cap. Fit them to the motor.</li>
+      <li>Cut the plate from DXF, mount all four motors and wheels, check they spin freely.</li>
+      <li>Add channels and deck. Then add electronics and test failsafe with the wheels off the ground.</li>
+      <li>Bend the hoop around a 7 mm radius former, then drill it to fit the brackets.</li>
+      <li>Bend the shell last, after checking the real height of your electronics.</li>
+    </ol>
+  </div>
+  <div>
+    <h3>Mechanical rules</h3>
+    <ul>
+      <li>Motor face holes are M3 and at most 3.5 mm deep. Use M3 × 8 button head through the 5 mm clamp, with no washer.</li>
+      <li>Blue threadlocker on metal joints only. It cracks polycarbonate and many other plastics.</li>
+      <li>M4 with nyloc nuts through the plate. Saddle and cap share M4 × 35.</li>
+      <li>Bend 5052 aluminium for the hoop. 6061 tends to crack on tight bends.</li>
+      <li>Put a thin rubber strip between cap and motor so the cap grips.</li>
+      <li>The body comes off with four screws from the top. It is a cover and takes no load.</li>
+    </ul>
+    <h3>Electrical rules</h3>
+    <ul>
+      <li>Main fuse on the battery positive lead, then a switch you can reach through the hole in the shell.</li>
+      <li>Size fuse and wire after measuring stall current. Each driver feeds two motors.</li>
+      <li>Set failsafe on the FlySky radio, switch the transmitter off and confirm the wheels stop.</li>
+      <li>Fit a LiPo low-voltage alarm and strap the battery through both pairs of slots.</li>
+      <li>All grounds common. Keep the receiver antenna away from motor wires and outside the aluminium.</li>
+    </ul>
+  </div>
+</div>
+<h3>Not checked yet</h3>
+<p class="note">The parts have been checked against each other for overlap in CAD. Nothing has been printed, machined, bent or fitted to a motor, and no strength or impact simulation has been run. Motor weight and stall current are unknown.</p>
+</main>
+<footer class="foot"><div id="word" aria-hidden="true"></div><p>Robo soccer bot, version 2. Dimensions in mm.</p></footer>
+<script src="v2/models.js"></script>
+<script src="assets/core.js"></script>
+<script src="assets/engine.js"></script>
+<script>
+const g = Object.values(window.VER.v2.facts.parts).reduce((s, f) => s + f.qty * f.grams_each, 0);
+const total = ((g + 4*350 + 4*120 + 400 + 450 + 300) / 1000).toFixed(1);
+$("#weight").textContent = `Parts designed here come to about ${g} g. With assumed weights for motors, wheels, battery, electronics and a 300 g hook, the robot is about ${total} kg. Your old limit was 4 kg.`;
+$("#word") && ($("#word").innerHTML = word("Soccer Bot V2", { seg: true, redFrom: 11, label: false }));
+</script>
+</body>
+</html>
