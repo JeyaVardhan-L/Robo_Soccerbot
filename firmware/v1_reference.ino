@@ -1,5 +1,5 @@
 // ============================================
-// FINAL STABLE COMPETITION CODE
+// FINAL STABLE CODE
 // Arduino UNO + 2 BTS7960
 // TX Range: 1200 - 1800
 // Steering inverted only

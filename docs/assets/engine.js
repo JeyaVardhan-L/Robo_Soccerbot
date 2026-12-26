@@ -1,6 +1,8 @@
 "use strict";
 /* Small WebGL renderer for the CAD meshes. No libraries. Draws only when asked. */
 const LOOK = { // part: [r, g, b, shine]
+  hook_dribbler: [.62,.63,.61,.45], hook_dribbler_roller: [.86,.20,.13,.15], hook_dribbler_motor: [.34,.35,.33,.7], hook_dribbler_ball: [.93,.62,.12,.35],
+  hook_mount: [.45,.46,.44,.5], hook_scoop: [.60,.61,.59,.35], hook_funnel: [.66,.67,.65,.4], hook_wedge: [.62,.63,.61,.35],
   body_top: [.86,.20,.13,.55], body_side: [.29,.30,.28,.5], body_side_left: [.29,.30,.28,.5],
   fender_face: [.86,.20,.13,.45], fender_cap: [.62,.14,.09,.45], brace_rear: [.29,.30,.28,.4],
   brace_rear_left: [.29,.30,.28,.4], brace_front: [.29,.30,.28,.4], brace_front_left: [.29,.30,.28,.4],
@@ -45,12 +47,12 @@ function decode(b64) {
   }
   return { pos, nor, min, max };
 }
-const meshesOf = (v) => cache[v] || (cache[v] = window.VER[v].models.map((m) => ({ ...m, ...decode(m.mesh) })));
+const meshesOf = (v) => cache[v] || (cache[v] = window.VER[v].models.concat((v === "v3" && window.HOOKS?.models) || []).map((m) => ({ ...m, ...decode(m.mesh) })));
 
 function createViewer(canvas, opts = {}) {
   const gl = canvas.getContext("webgl", { antialias: true, alpha: true, preserveDrawingBuffer: !!opts.keep });
   if (!gl) return null;
-  const state = { version: "v3", part: "all", explode: 0, body: "on", yaw: VIEWS.iso[0], pitch: VIEWS.iso[1], zoom: 1, floor: true };
+  const state = { version: "v3", hook: "scoop", part: "all", explode: 0, body: "on", yaw: VIEWS.iso[0], pitch: VIEWS.iso[1], zoom: 1, floor: true };
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const prog = gl.createProgram();
   gl.attachShader(prog, sh(gl.VERTEX_SHADER, `attribute vec3 p,n;uniform mat3 R;uniform vec3 off,mid;uniform vec2 sc;uniform float rz,D,rad,flatZ;uniform mediump float flatOn;varying vec3 vn;
@@ -101,11 +103,12 @@ function createViewer(canvas, opts = {}) {
     const whole = state.part === "all";
     for (const m of parts(state.version)) {
       if (!whole && m.name !== state.part) continue;
+      if (whole && m.name.startsWith("hook_") && (state.hook === "none" || (m.name === "hook_mount" ? state.hook === "dribbler" : m.name !== "hook_" + state.hook && !m.name.startsWith("hook_" + state.hook + "_")))) continue;
       if (whole && state.body === "off" && BODY.test(m.name)) continue;
       for (const [rot, x, y, z] of whole ? m.inst : [[0,0,0,0]]) {
         const wheel = m.name === "tyre" || m.name === "rim" || m.name === "wheel";
         const out = whole && wheel ? (rot ? -1 : 1) * state.explode * 80 : 0;
-        list.push({ m, rz: rot * Math.PI / 180, off: [x + out, y, z + (whole ? (LIFT[m.name] || 0) * state.explode : 0)] });
+        list.push({ m, rz: rot * Math.PI / 180, off: [x + out, y, z + (whole ? (LIFT[m.name] ?? (m.name.startsWith("hook_") ? -60 : 0)) * state.explode : 0)] });
       }
     }
     const b = bounds(list), mid = b.lo.map((v, a) => (v + b.hi[a]) / 2);
@@ -207,7 +210,7 @@ function snapshots(shots) {
   const v = createViewer(c, { keep: true, fill: 0.92 });
   if (!v) return c.remove();
   for (const [img, state] of shots) {
-    v.set({ version: "v3", part: "all", explode: 0, body: "on", yaw: 2.45, pitch: 0.45, zoom: 1, floor: false, ...state });
+    v.set({ version: "v3", hook: "scoop", part: "all", explode: 0, body: "on", yaw: 2.45, pitch: 0.45, zoom: 1, floor: false, ...state });
     img.src = c.toDataURL();
   }
   c.remove();

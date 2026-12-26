@@ -7,6 +7,7 @@ Chassis for four OG555 12 V 500 RPM geared motors. Open `docs/index.html` in a b
 | `index.html` | Overview |
 | `viewer.html` | Full-screen 3D model, all three versions |
 | `layout.html` | Top view and front hook space |
+| `hooks.html` | The front scoop, three attachments and the mount, with DXF, STEP and STL |
 | `files.html` | STEP, STL and DXF for version 3 |
 | `plan.html` | Open questions, build order, mechanical and electrical rules |
 | `history.html` | Versions 1 to 3 |
@@ -15,9 +16,10 @@ Chassis for four OG555 12 V 500 RPM geared motors. Open `docs/index.html` in a b
 | Folder | Contents |
 |---|---|
 | `cad/v3.py` | Version 3 GI body on the version 2 chassis. |
+| `cad/hooks.py` | Scoop, attachments and mount, written to `docs/hooks`; adds the scoop to `assembly.step`. Run after `v3.py`. |
 | `cad/generate.py` | Version 2 model. It reuses the motor mounts from `cad/v1.py`. |
 | `docs/v1`, `docs/v2`, `docs/v3` | CAD files and viewer meshes for each version. |
-| `firmware/` | `v1_reference.ino`, the previous competition sketch, unchanged. |
+| `firmware/` | `v1_reference.ino`, the previous sketch. |
 | `reference/` | Vendor CAD downloaded for study. Not committed, because no licence is stated. |
 
 The earlier robot (BTS7960, 300 RPM motors) is on `main` and at the tag `v1-bts7960-archive`.
@@ -37,6 +39,6 @@ fitted to a real motor, and no strength or impact analysis has been run.
 
 ## Open questions
 
-1. The old rule summary caps motors at 300 RPM. These are 500 RPM.
-2. Version 2 is estimated at about 4.5 kg. The old limit was 4 kg.
+1. Design limits are 30 cm in any direction and 5 kg. With the scoop the robot is 368 mm long.
+2. Version 3 with the scoop is estimated at about 5.2 kg, partly from assumed part weights.
 3. No datasheet was found for "BTS6050". Confirm the driver chip.

@@ -26,12 +26,14 @@
   <a class="tile" href="layout.html"><figure id="t-layout"></figure><b>Layout</b><span>Top view, hole positions and the space for the front hook.</span></a>
   <a class="tile" href="files.html"><figure><img id="t-files" alt="Motor clamp"></figure><b>Files</b><span>STEP, STL and DXF for every part.</span></a>
   <a class="tile" href="plan.html"><figure><img id="t-plan" alt="Frame and motors with the body removed"></figure><b>Build plan</b><span>What to settle, what to make first, rules that prevent failures.</span></a>
+  <a class="tile wide" href="hooks.html"><figure><img id="t-hooks" alt="Robot with its wide front scoop"></figure><b>Hooks</b><span>The wide scoop, three attachments and the shared mount, with flat DXFs.</span></a>
   <a class="tile" href="history.html"><figure><img id="t-history" alt="Version 1 of the robot"></figure><b>History</b><span>Versions 1 and 2, and what changed since.</span></a>
 </nav>
 </main>
 <footer class="foot"><div id="word" aria-hidden="true"></div><p>Robo soccer bot, version 3. Dimensions in mm.</p></footer>
 <script src="v1/models.js"></script>
 <script src="v3/models.js"></script>
+<script src="hooks/models.js"></script>
 <script src="assets/core.js"></script>
 <script src="assets/engine.js"></script>
 <script>
@@ -40,7 +42,7 @@ const narrow = matchMedia("(max-width:799px)");
 const mast = () => { $("#mast").innerHTML = word("Soccer Bot V3", { seg: true, redFrom: 11, vertical: !narrow.matches, label: false }); };
 narrow.addEventListener("change", mast); mast();
 $("#title").innerHTML = word("Built to push");
-$("#ways").innerHTML = [[F.width, "mm wide", "Across the bumper hoop."], [F.length, "mm long", `Plus ${F.hook} mm for the hook, 300 in all.`],
+$("#ways").innerHTML = [[F.width, "mm wide", "Across the bumper hoop."], [window.HOOKS.info.scoop.length, "mm long", "From the tail to the tip of the scoop."],
   [F.clearance, "mm clearance", "Under the lowest bracket, with 100 mm wheels."], [F.height, "mm tall", "Ground to the top of the body."]]
   .map(([v, u, t]) => `<div class="way">${word(String(v))}<p class="u">${u}</p><p>${t}</p></div>`).join("");
 $("#t-layout").innerHTML = topView(window.VER.v3, false);
@@ -57,7 +59,7 @@ if (hero) {
       if (k < 1 && !touched) requestAnimationFrame(turn);
     })(t0);
   }
-  addEventListener("load", () => snapshots([[$("#t-view"), { explode: 0.8, pitch: 0.35 }], [$("#t-files"), { part: "motor_clamp", yaw: -1.0 }],
+  addEventListener("load", () => snapshots([[$("#t-hooks"), { pitch: 0.7, yaw: 2.8 }], [$("#t-view"), { explode: 0.8, pitch: 0.35 }], [$("#t-files"), { part: "motor_clamp", yaw: -1.0 }],
     [$("#t-plan"), { body: "off", pitch: 0.75 }], [$("#t-history"), { version: "v1" }]]));
 }
 $("#word") && ($("#word").innerHTML = word("Soccer Bot V3", { seg: true, redFrom: 11, label: false }));

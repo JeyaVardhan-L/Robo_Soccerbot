@@ -13,10 +13,10 @@
   <div>
     <h3>Open questions</h3>
     <ol class="num">
-      <li><b>Speed limit.</b> Your old rule summary allows 300 RPM at most. These motors are 500 RPM, and a PWM cap in code may not pass inspection.</li>
+      <li><b>Voltage.</b> The motors are rated 12 V. A 3S LiPo reads 12.6 V when full, so charge it to 4.0 V a cell.</li>
       <li><b>Weight limit.</b> <span id="weight"></span></li>
       <li><b>Motor driver.</b> No datasheet turned up for “BTS6050”. Read the chip marking. The deck assumes the BTS7960 (IBT-2) board.</li>
-      <li><b>Size limit.</b> This design is 294 mm wide and 300 mm long with the hook.</li>
+      <li><b>Size limit.</b> 30 cm in any direction. This design is 294 mm wide and 368 mm long with the scoop, which is 68 mm over.</li>
     </ol>
     <h3>Order of work</h3>
     <ol class="num">
@@ -45,7 +45,7 @@
     <ul>
       <li>Main fuse on the battery positive lead, then a switch you can reach through the hole in the body.</li>
       <li><b>The body is metal.</b> Put insulating tape or polycarbonate film inside it over the drivers, where the gap is about 5 mm.</li>
-      <li>A GI body shields the 2.4 GHz radio. Bring the receiver antenna out through the hole in the tail, and range-test before a match.</li>
+      <li>A GI body shields the 2.4 GHz radio. Bring the receiver antenna out through the hole in the tail, and range-test before driving.</li>
       <li>Size fuse and wire after measuring stall current. Each driver feeds two motors.</li>
       <li>Set failsafe on the FlySky radio, switch the transmitter off and confirm the wheels stop.</li>
       <li>Fit a LiPo low-voltage alarm and strap the battery through both pairs of slots.</li>
@@ -58,12 +58,13 @@
 </main>
 <footer class="foot"><div id="word" aria-hidden="true"></div><p>Robo soccer bot, version 3. Dimensions in mm.</p></footer>
 <script src="v3/models.js"></script>
+<script src="hooks/models.js"></script>
 <script src="assets/core.js"></script>
 <script src="assets/engine.js"></script>
 <script>
 const g = Object.values(window.VER.v3.facts.parts).reduce((s, f) => s + f.qty * f.grams_each, 0);
-const total = ((g + 4*350 + 4*120 + 400 + 450 + 300) / 1000).toFixed(1);
-$("#weight").textContent = `Parts designed here come to about ${g} g. With assumed weights for motors, wheels, battery, electronics and a 300 g hook, the robot is about ${total} kg. Your old limit was 4 kg.`;
+const total = ((g + 4*350 + 4*120 + 400 + 450 + window.HOOKS.info.scoop.grams + window.HOOKS.info.mount.grams) / 1000).toFixed(1);
+$("#weight").textContent = `Parts designed here come to about ${g} g. With assumed weights for motors, wheels, battery, electronics, plus the scoop and mount, the robot is about ${total} kg. The limit is 5 kg${total > 5 ? ", so it is over" : ""}.`;
 $("#word") && ($("#word").innerHTML = word("Soccer Bot V3", { seg: true, redFrom: 11, label: false }));
 </script>
 </body>

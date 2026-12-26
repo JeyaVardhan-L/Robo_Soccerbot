@@ -82,7 +82,7 @@ const store = { get: () => { try { return localStorage.getItem("bot-theme"); } c
 document.documentElement.dataset.theme = store.get() || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
 
 /* ---------- header, titles, footer ---------- */
-const PAGES = [["index.html", "Home"], ["viewer.html", "3D viewer"], ["layout.html", "Layout"], ["files.html", "Files"],
+const PAGES = [["index.html", "Home"], ["viewer.html", "3D viewer"], ["layout.html", "Layout"], ["hooks.html", "Hooks"], ["files.html", "Files"],
   ["plan.html", "Build plan"], ["history.html", "History"], ["sources.html", "Sources"]];
 (function () {
   const here = document.body.dataset.page;
@@ -92,6 +92,9 @@ const PAGES = [["index.html", "Home"], ["viewer.html", "3D viewer"], ["layout.ht
     <nav aria-label="Pages"><ul class="links">${PAGES.map(([h, t]) => `<li><a href="${h}"${h === here ? ' aria-current="page"' : ""}>${t}</a></li>`).join("")}</ul></nav>
     <button class="theme" type="button"></button>`;
   document.body.prepend(head);
+
+  const nav = head.querySelector("nav"), current = nav.querySelector("[aria-current]");   // keep it in view on phones
+  if (current) nav.scrollLeft = current.offsetLeft + current.offsetWidth / 2 - nav.clientWidth / 2;
   const btn = head.querySelector(".theme");
   const paint = () => { btn.textContent = document.documentElement.dataset.theme === "dark" ? "Light" : "Dark"; };
   btn.addEventListener("click", () => {

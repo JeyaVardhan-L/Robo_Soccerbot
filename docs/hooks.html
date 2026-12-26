@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hooks: Soccer Bot</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="hooks.html">
+<main class="page">
+<div class="page-h"><h1 class="h1" data-g="Hooks"></h1><p>The wide scoop is the robot's front, so the ball does not have to be lined up precisely to get in. Three attachments can take its place. Flat DXFs are for cutting and bending sheet; STEP and STL are for making them another way.</p></div>
+<div id="list"></div>
+<h3>Where the dribbler idea comes from</h3>
+<p class="note">A silicone roller touching the ball about 45 degrees up, narrow in the middle to centre it, on a sprung pivot so a fast ball does not bounce off: see the <a href="https://bozotics.github.io/open/mech/dribbler">bozotics</a> and <a href="https://senrobo.github.io/blog/29-10-2023-shuanluck">senrobo</a> build notes, and <a href="https://ssl.robocup.org/wp-content/uploads/2022/04/2022_ETDP_TIGERs-Mannheim.pdf">TIGERs Mannheim's paper</a> for a damped version. Their robots and balls are smaller than yours, so treat the sizes here as a starting point.</p>
+<p class="note">Dribbler, funnel, wedge and mount DXFs allow for bends assuming an inside radius equal to the sheet thickness and a K-factor of 0.4. Your shop's brake may differ, so bend a test piece first. Red lines are folds.</p>
+</main>
+<footer class="foot"><div id="word" aria-hidden="true"></div><p>Robo soccer bot, version 3. Dimensions in mm.</p></footer>
+<script src="v3/models.js"></script>
+<script src="hooks/models.js"></script>
+<script src="assets/core.js"></script>
+<script src="assets/engine.js"></script>
+<script>
+const HOOK = [
+  ["scoop", "Scoop", "280 mm wide, with two 90 mm ramps and a 100 mm ball slot between them. It catches the ball without precise steering. It is heavy and makes the robot long."],
+  ["dribbler", "Dribbler", "A fixed jaw with a powered silicone roller that spins the ball back into the robot. It bolts straight to the base plate, without the mount. The roller sits on two sprung arms."],
+  ["funnel", "Funnel", "For dribbling. Two flared walls guide the ball to a flat pocket. Light, two bends, and the robot stays 300 mm long."],
+  ["wedge", "Wedge", "For clearing and pushing. A full-width blade at 45 degrees that lifts the ball forward. One bend."],
+  ["mount", "Mount", "Make this first. It bolts under the base plate through the four front holes, and the scoop, funnel and wedge bolt to its face."],
+];
+const get = (file, label, name) => `<a class="chip" download href="hooks/${file}" aria-label="${name} ${label}">${label}</a>`;
+$("#list").innerHTML = HOOK.map(([k, name, text]) => {
+  const i = window.HOOKS.info[k];
+  return `${k === "scoop" ? "<h2>Main front</h2>" : k === "dribbler" ? "<h2>Attachments</h2>" : k === "mount" ? "<h2>Shared mount</h2>" : ""}<section class="ver"><figure><img id="h-${k}" alt="${name} on the robot"></figure><div>
+    <div class="h">${word(name)}</div><p>${text}</p>
+    <ul><li>${i.thickness} mm sheet, about ${i.grams} g${k === "dribbler" ? " with roller and motor" : " in GI"}.</li><li>Flat blank ${i.flat.join(" \u00d7 ")} mm.</li>${k === "dribbler" ? `<li>Jaw ${i.jaw_depth} mm deep, for a 66 mm ball.</li><li>N20 gear motor, 12 V, about 3000 RPM. The roller needs about ${i.roller_rpm_needed} to keep up at full speed.</li><li>Also needs a small motor driver, a spring or rubber band per arm, and a silicone sleeve over a printed core.</li>` : ""}${k === "mount" ? "" : `<li>Robot length ${i.length} mm, ${i.clearance} mm off the floor.</li>`}</ul>
+    <div class="actions">${k === "mount" ? "" : `<a class="btn" href="viewer.html?hook=${k}">View on the bot</a>`}</div>
+    <p class="note">${get(k + ".dxf", "DXF", name)} ${get(k + ".step", "STEP", name)} ${get(k + ".stl", "STL", name)}${k === "scoop" ? " " + get("scoop_original.stl", "Original STL", name) : ""}${k === "dribbler" ? " " + get("dribbler_arm.dxf", "Arm DXF", name) + " " + get("dribbler_arm.step", "Arm STEP", name) + " " + get("dribbler_roller.stl", "Roller STL", name) : ""}</p></div></section>`;
+}).join("");
+addEventListener("load", () => snapshots(HOOK.map(([k]) => [$("#h-" + k), k === "mount" ? { part: "hook_mount", yaw: 2.6 } : { hook: k, yaw: k === "dribbler" ? 2.2 : 2.6, pitch: 0.6 }])));
+$("#word").innerHTML = word("Soccer Bot V3", { seg: true, redFrom: 11, label: false });
+</script>
+</body>
+</html>

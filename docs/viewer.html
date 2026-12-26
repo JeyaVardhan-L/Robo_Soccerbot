@@ -19,12 +19,13 @@
       <div class="end"><span id="dl"></span><button type="button" class="chip" id="fs">Full screen</button></div>
     </div>
   </div>
-  <aside class="rail" aria-label="Parts"><div class="seg" role="group" aria-label="Version" id="ver"><button type="button" data-v="v3">V3</button><button type="button" data-v="v2">V2</button><button type="button" data-v="v1">V1</button></div><h2 style="margin-top:16px">Parts</h2><ol id="rail"></ol></aside>
+  <aside class="rail" aria-label="Parts"><div class="seg" role="group" aria-label="Version" id="ver"><button type="button" data-v="v3">V3</button><button type="button" data-v="v2">V2</button><button type="button" data-v="v1">V1</button></div><div id="hooks"><h2 style="margin-top:16px">Front hook</h2><div class="seg" role="group" aria-label="Front hook" id="hook"><button type="button" data-hook="scoop" aria-pressed="true">Scoop</button><button type="button" data-hook="dribbler" aria-pressed="false">Dribbler</button><button type="button" data-hook="funnel" aria-pressed="false">Funnel</button><button type="button" data-hook="wedge" aria-pressed="false">Wedge</button><button type="button" data-hook="none" aria-pressed="false">None</button></div></div><h2 style="margin-top:16px">Parts</h2><ol id="rail"></ol></aside>
 </main>
 
 <script src="v1/models.js"></script>
 <script src="v2/models.js"></script>
 <script src="v3/models.js"></script>
+<script src="hooks/models.js"></script>
 <script src="assets/core.js"></script>
 <script src="assets/engine.js"></script>
 <script>
@@ -34,6 +35,7 @@ let version = { 1: "v1", 2: "v2" }[q.get("v")] || "v3";
 const ABOUT = { v3: "Version 3: folded GI body with open wheel arches.", v2: "Version 2: guarded, with a flat polycarbonate body.", v1: "Version 1: open base with exposed wheels." };
 const press = (group, on) => $$(group + " button").forEach((b) => b.setAttribute("aria-pressed", on(b)));
 const DIR = () => version + "/cad/";
+let hook = q.get("hook") in window.HOOKS.info ? q.get("hook") : "scoop";
 function pick(part) {
   const F = window.VER[version].facts, f = F.parts[part];
   if (!f) part = "all";
@@ -41,13 +43,15 @@ function pick(part) {
   $("#name").innerHTML = word(title);
   $("#blurb").textContent = blurb;
   const rows = f ? [["Make", f.qty], ["Material", f.material], ["Size", f.size.join(" \u00d7 ") + " mm"], ["Weight", f.grams_each + " g each"]]
-    : [["Width", F.width + " mm"], ["Length", F.length + " mm"], ["Height", F.height + " mm"], ["Overlaps", F.clashes.length || "none found in CAD"]];
+    : [["Width", F.width + " mm"], ["Length", ((version === "v3" && window.HOOKS.info[hook]?.length) || F.length) + " mm"], ["Height", F.height + " mm"], ["Overlaps", F.clashes.length || "none found in CAD"]];
   $("#facts").innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
   $("#dl").innerHTML = (f ? ["step", "stl"].concat(f.dxf || (version === "v1" && /plate|deck/.test(part)) ? ["dxf"] : []).map((e) => `<a class="chip" download href="${DIR()}${part}.${e}">${e.toUpperCase()}</a>`)
     : [`<a class="chip" download href="${DIR()}assembly.step">STEP</a>`]).join(" ");
   $$(".slot").forEach((b) => b.setAttribute("aria-pressed", b.dataset.k === part));
   $("#body").hidden = version === "v1" || !!f;
-  viewer?.set({ version, part, zoom: 1 });
+  $("#hooks").hidden = version !== "v3";
+  press("#hook", (b) => b.dataset.hook === hook);
+  viewer?.set({ version, part, hook, zoom: 1 });
 }
 function load(v) {
   version = v;
@@ -58,6 +62,7 @@ function load(v) {
 }
 $("#rail").addEventListener("click", (e) => { const b = e.target.closest(".slot"); if (b) pick(b.dataset.k); });
 $("#ver").addEventListener("click", (e) => { if (e.target.dataset.v) load(e.target.dataset.v); });
+$("#hook").addEventListener("click", (e) => { if (e.target.dataset.hook) { hook = e.target.dataset.hook; pick("all"); } });
 $("#views").addEventListener("click", (e) => { const n = e.target.dataset.view; if (!n) return; viewer?.view(n); press("#views", (b) => b === e.target); });
 $("#body").addEventListener("click", (e) => { const n = e.target.dataset.body; if (!n) return; viewer?.set({ body: n }); press("#body", (b) => b === e.target); });
 $("#explode").addEventListener("input", (e) => { if (viewer?.state.part !== "all") pick("all"); viewer?.set({ explode: e.target.value / 100 }); });
